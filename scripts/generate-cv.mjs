@@ -1,4 +1,5 @@
 import { chromium } from '@playwright/test'
+import { loadPrivateCv } from './cv-private.mjs'
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 
@@ -113,12 +114,12 @@ if (
   const cv = JSON.parse(
     await readFile(new URL('../src/content/cv.json', import.meta.url), 'utf8'),
   )
-  const pdf = await generateCv(cv)
+  const pdf = await generateCv(await loadPrivateCv(cv))
   const output = new URL('../.private/Anthony_Viriya_CV.pdf', import.meta.url)
   await rm(new URL('../public/Anthony_Viriya_CV.pdf', import.meta.url), {
     force: true,
   })
   await mkdir(new URL('../.private/', import.meta.url), { recursive: true })
   await writeFile(output, pdf)
-  console.log(`Generated CV from repository content: ${pdf.length} bytes`)
+  console.log(`Generated private CV: ${pdf.length} bytes`)
 }

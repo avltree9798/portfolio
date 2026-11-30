@@ -74,3 +74,9 @@ The website has no public CV download. Visit `/admin/` and sign in with the owne
 `CV_ADMIN_HASH` stores the SHA-256 digest of a randomly generated high-entropy owner password. `CV_LINK_KEY` signs separate, short-lived owner sessions and expiring download tokens. Both are Cloudflare Worker secrets, preserved across deployments and never embedded in the browser. Sessions use Secure, HttpOnly, SameSite=Strict cookies, mutations validate Origin, and sign-in attempts are rate limited. Changing `CV_LINK_KEY` revokes all existing sessions and download links.
 
 The generated PDF lives in ignored `.private/` and is bundled into the Worker, outside the public static assets. CI regenerates it in the deployment job rather than uploading it as a downloadable build artefact. Existing CV source in GitHub and historical public copies are not made private by this download control. Keep credentials outside this repository; do not put passwords in Markdown or GitHub source.
+
+### Private career details
+
+CV-only career details can be supplied through the `CV_PRIVATE_CONTENT` secret in the GitHub `Prod` environment. The deployment job applies it only while regenerating the private PDF, after the public site build has completed. Local generation reads ignored `.private/cv-content.json` when the environment variable is absent. Never commit the private JSON or add it to frontend imports, public assets or build artefacts.
+
+The JSON contains an `experienceBullets` array of objects with `company`, `match` and `replacement` strings. Each entry replaces one exact existing bullet for that employer. Invalid data or a stale match stops deployment with a generic error; update the private content if you change the corresponding public CV bullet. Checks and pull requests use the public CV without private deployment secrets.

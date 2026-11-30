@@ -54,6 +54,8 @@ jobs:
           fi
       - run: npx playwright install --with-deps chromium
       - run: npm run cv:generate
+        env:
+          CV_PRIVATE_CONTENT: ${{ secrets.CV_PRIVATE_CONTENT }}
       - run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
